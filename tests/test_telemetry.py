@@ -48,6 +48,11 @@ def test_reject_infinite_measurement():
         create_valid_event(metric_value=float("inf"))
 
 
+def test_reject_negative_infinity():
+    with pytest.raises(ValidationError):
+        create_valid_event(metric_value=float("-inf"))
+
+
 def test_reject_invalid_vendor():
     with pytest.raises(ValidationError):
         create_valid_event(vendor="NVIDA")
@@ -56,6 +61,11 @@ def test_reject_invalid_vendor():
 def test_reject_empty_device_id():
     with pytest.raises(ValidationError):
         create_valid_event(device_id="   ")
+
+
+def test_reject_empty_metric_name():
+    with pytest.raises(ValidationError):
+        create_valid_event(metric_name="")
 
 
 def test_reject_unknown_field():
@@ -90,12 +100,6 @@ def test_event_is_immutable():
         event.metric_value = 80.0
 
 
-
-def test_reject_negative_infinity():
-    with pytest.raises(ValidationError):
-        create_valid_event(metric_value=float("-inf"))
-
-
 def test_strip_whitespace_from_strings():
     event = create_valid_event(
         device_id="  GPU-001  ",
@@ -108,16 +112,10 @@ def test_strip_whitespace_from_strings():
     assert event.unit == "celsius"
 
 
-def test_reject_empty_metric_name():
-    with pytest.raises(ValidationError):
-        create_valid_event(metric_name="")
-
-
 def test_accept_negative_temperature():
     event = create_valid_event(
         metric_name="temperature",
-        metric_value=-5.5,
-        unit="celsius",
+        metric_value=-10.5,
     )
 
-    assert event.metric_value == -5.5
+    assert event.metric_value == -10.5
